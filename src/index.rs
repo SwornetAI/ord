@@ -2534,12 +2534,14 @@ impl Index {
       }
     }
 
-    Ok(Some(
-      runes
-        .into_iter()
-        .map(|(spaced_rune, (decimal, symbol))| (spaced_rune, decimal, symbol))
-        .collect(),
-    ))
+    let mut runes = runes
+      .into_iter()
+      .map(|(spaced_rune, (decimal, symbol))| (spaced_rune, decimal, symbol))
+      .collect::<Vec<_>>();
+
+    runes.sort_by_cached_key(|(spaced_rune, _, _)| spaced_rune.rune.to_string());
+
+    Ok(Some(runes))
   }
 
   pub(crate) fn get_sat_balances_for_outputs(&self, outputs: &Vec<OutPoint>) -> Result<u64> {
